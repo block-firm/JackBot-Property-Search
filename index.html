@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JackSearch — Block Law</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:           #001a26;
+      --surface:      #002233;
+      --surface-2:    #002d3f;
+      --border:       #0a3a50;
+      --border-hover: #0f4d6a;
+      --accent:       #ff2c00;
+      --accent-dark:  #a61d00;
+      --accent-soft:  rgba(255, 44, 0, 0.10);
+      --accent-glow:  rgba(255, 44, 0, 0.22);
+      --blue:         #00709d;
+      --blue-soft:    rgba(0, 112, 157, 0.15);
+      --text:         #e8eef2;
+      --text-muted:   #4a7a96;
+      --text-dim:     #7aaec4;
+      --error:        #ff5a3c;
+      --font:         'Sora', sans-serif;
+      --mono:         'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 80px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 112, 157, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 112, 157, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -120px;
+      left: -120px;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(255,44,0,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header { display: flex; flex-direction: column; gap: 6px; }
+
+    .logo { display: flex; align-items: center; gap: 12px; }
+
+    .logo img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px var(--accent-glow));
+    }
+
+    .logo-text-block { display: flex; flex-direction: column; gap: 2px; }
+
+    .logo-name {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .logo-name span { color: var(--accent); }
+
+    .logo-company {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-left: 50px;
+      font-weight: 300;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-dark), var(--blue), transparent);
+      opacity: 0.4;
+      margin: -8px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .card:focus-within {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 1px var(--accent-soft), 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .input-row { display: flex; gap: 10px; }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]::placeholder { color: var(--text-muted); }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    button.search-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    button.search-btn:hover { background: #e82700; box-shadow: 0 4px 24px var(--accent-glow); }
+    button.search-btn:active { transform: scale(0.97); }
+    button.search-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .hint { font-size: 12px; color: var(--text-muted); }
+
+    .results-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .results-meta { display: flex; flex-direction: column; gap: 3px; }
+
+    .results-title { font-size: 13px; font-weight: 500; color: var(--text); }
+
+    .results-address { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(255, 44, 0, 0.25);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+
+    .units-grid {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .units-grid::-webkit-scrollbar { width: 4px; }
+    .units-grid::-webkit-scrollbar-track { background: transparent; }
+    .units-grid::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 4px; }
+
+    .unit-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      animation: chipIn 0.2s ease both;
+    }
+
+    .unit-chip:hover {
+      border-color: var(--blue);
+      color: var(--text);
+      background: var(--blue-soft);
+    }
+
+    @keyframes chipIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .results-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    button.export-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 12px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.export-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .loading-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text { font-size: 13px; color: var(--text-muted); }
+
+    .error-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 90, 60, 0.3);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .error-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--error); flex-shrink: 0; }
+    .error-text { font-size: 13px; color: var(--error); }
+
+    .empty-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .empty-icon { font-size: 28px; }
+    .empty-text { font-size: 13px; color: var(--text-muted); text-align: center; }
+
+    .page-footer {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <div class="header">
+      <div class="logo">
+        <img src="./circle-B-alone.png" alt="Block Law" />
+        <div class="logo-text-block">
+          <div class="logo-name">Jack<span>Search</span></div>
+          <div class="logo-company">Block Law</div>
+        </div>
+      </div>
+      <div class="subtitle">Secondary address lookup — powered by Smarty</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="input-label">Property Address</div>
+      <div class="input-row">
+        <input
+          type="text"
+          id="addressInput"
+          placeholder="e.g. 6170 Reseda Blvd Tarzana CA"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="search-btn" id="searchBtn" onclick="lookupAddress()">Search</button>
+      </div>
+      <div class="hint">Enter a full street address including city and state</div>
+    </div>
+
+    <div id="resultArea"></div>
+
+    <div class="page-footer">Block Law · Internal Tool · Data via Smarty US Secondary Address API</div>
+
+  </div>
+
+  <script>
+    // ── CONFIG ────────────────────────────────────────────────────────────────
+    const EMBEDDED_KEY = 'YOUR_EMBEDDED_KEY';
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const input      = document.getElementById('addressInput');
+    const btn        = document.getElementById('searchBtn');
+    const resultArea = document.getElementById('resultArea');
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') lookupAddress(); });
+
+    async function lookupAddress() {
+      const street = input.value.trim();
+      if (!street) { input.focus(); return; }
+
+      btn.disabled = true;
+      showLoading();
+
+      try {
+        const url = `https://us-enrichment.api.smarty.com/lookup/search/secondary?street=${encodeURIComponent(street)}&key=${EMBEDDED_KEY}`;
+        const res  = await fetch(url);
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.errors?.[0]?.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+
+        if (!data || data.length === 0) { showEmpty(); return; }
+
+        const record = data[0];
+
+        if (!record.secondaries || record.secondaries.length === 0) {
+          showEmpty(record);
+          return;
+        }
+
+        showResults(record);
+
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function showLoading() {
+      resultArea.innerHTML = `
+        <div class="loading-card">
+          <div class="spinner"></div>
+          <div class="loading-text">Looking up secondary addresses…</div>
+        </div>`;
+    }
+
+    function showError(msg) {
+      resultArea.innerHTML = `
+        <div class="error-card">
+          <div class="error-dot"></div>
+          <div class="error-text">${msg || 'Something went wrong. Check your address and try again.'}</div>
+        </div>`;
+    }
+
+    function showEmpty(record) {
+      const count = record?.count ?? 0;
+      resultArea.innerHTML = `
+        <div class="empty-card">
+          <div class="empty-icon">🔍</div>
+          <div class="empty-text">${count > 0
+            ? `${count} units found but detailed unit data isn't available for this address.`
+            : 'No secondary addresses found for this property.'
+          }</div>
+        </div>`;
+    }
+
+    function showResults(record) {
+      const addr  = record.matched_address;
+      const units = record.secondaries;
+      const count = units.length;
+
+      const chips = units.map((u, i) => {
+        const label = [u.secondary_designator, u.secondary_number].filter(Boolean).join(' ') || u.secondary || '—';
+        return `<div class="unit-chip" style="animation-delay:${Math.min(i * 15, 300)}ms">${label}</div>`;
+      }).join('');
+
+      resultArea.innerHTML = `
+        <div class="results-card">
+          <div class="results-header">
+            <div class="results-meta">
+              <div class="results-title">Secondary Addresses</div>
+              <div class="results-address">${addr.street}, ${addr.city}, ${addr.state} ${addr.zipcode}</div>
+            </div>
+            <div class="badge">${count} unit${count !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="units-grid">${chips}</div>
+          <div class="results-footer">
+            <button class="export-btn" onclick="exportCSV()">↓ Export CSV</button>
+          </div>
+        </div>`;
+
+      window._lastResults = { record };
+    }
+
+    function exportCSV() {
+      const { record } = window._lastResults;
+      const addr  = record.matched_address;
+      const units = record.secondaries;
+
+      const header = 'Street,Unit Designator,Unit Number,City,State,Zipcode';
+      const rows   = units.map(u => {
+        const des = (u.secondary_designator || '').replace(/,/g, '');
+        const num = (u.secondary_number    || '').replace(/,/g, '');
+        return `"${addr.street}","${des}","${num}","${addr.city}","${addr.state}","${addr.zipcode}"`;
+      });
+
+      const csv  = [header, ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `units_${addr.street.replace(/\s+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
